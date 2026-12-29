@@ -144,6 +144,7 @@ test("tap opens contextual card, hide/reveal rebuilds, close restores prior scre
         V.show(assert(Learn.parse(raw, src)), nil, "demo.epub")
         local view = shown[1]
         assert(view and captures.scrollhtmlwidget.html_body:find("I have time",1,true))
+        assert(captures.scrollhtmlwidget.default_font_size == 18)
         captures.scrollhtmlwidget.html_link_tapped_callback({uri="https://koassistant.invalid/learn/1"})
         assert(shown[2].title:find("tener",1,true) and shown[2].title:find("I have",1,true))
         captures.buttondialog.buttons[1][1].callback()

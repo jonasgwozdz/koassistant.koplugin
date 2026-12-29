@@ -70,7 +70,7 @@ function Viewer:_build()
     local content_height = math.max(Screen:scaleBySize(40), height - titlebar:getHeight() - buttons:getSize().h - 2 * pad)
     local content = ScrollHtmlWidget:new{
         html_body = html, css = CSS,
-        default_font_size = Screen:scaleBySize(20),
+        default_font_size = Screen:scaleBySize(18),
         width = width - 2 * pad, height = content_height, dialog = self,
         html_link_tapped_callback = function(link)
             local selected = link and Learn.lookupLink(self.links, link.uri)
