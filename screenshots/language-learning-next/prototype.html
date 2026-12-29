@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOAssistant · Language Learning concept</title>
+<style>
+*{box-sizing:border-box} :root{font-family:"Noto Sans",Arial,sans-serif;color:#151515;background:#e8e8e4;font-size:16px}
+body{margin:0;padding:24px;min-height:100vh}main{max-width:1020px;margin:auto;display:grid;grid-template-columns: minmax(0,1fr) 310px;gap:32px;align-items:start}
+.device{background:#292929;border-radius:20px;padding:12px;max-width:568px;width:100%;margin:auto}
+.screen{background:#f9f9f6;position:relative;height:746px;display:flex;flex-direction:column;padding:10px 10px 20px;overflow:hidden;border-radius:3px}
+.window{border:1.75px solid #1d1d1d;border-radius:5px;flex:1;background:#fdfdfa;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.titlebar{border-bottom:1.5px solid #222;padding:12px 14px;min-height:51px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:bold;gap:8px}
+.titlebar button{font-size:23px;background:transparent;border:0;padding:0 5px}
+button{font:inherit;color:inherit;cursor:pointer;background:#fafaf7;border:1px solid #999;border-radius:1px;min-height:38px;touch-action:manipulation}
+button:focus-visible{outline:2px solid #222;outline-offset:3px}button:hover{background:#e8e8e1}
+.reading{flex:1;overflow:auto;padding:16px 18px;font-size:19px;line-height:1.54}
+.pair{padding:10px 0 16px;border-bottom:1px solid #a6a6a2;margin-bottom:12px}
+.pair:last-child{border:0}.original,.translation{margin:0}.translation{margin-top:5px;color:#303030}
+.word{font:inherit;min-height:0;border:0;background:transparent;padding:0 0 1px;text-decoration:underline;text-underline-offset:3px;touch-action:pan-y;display:inline;color:#151515;user-select:none; -webkit-user-select:none}
+.word:hover,.word.selected{background:#d7d7d2}.word.selected{box-shadow:0 0 0 2px #d7d7d2}
+.hintline{margin:5px 0 0;font-size:16px;color:#4a4a4a;min-height:26px}
+.hintline button{background:transparent;border:0;border-bottom:1px dotted #666;min-height:26px;padding:0;color:#4a4a4a;text-align:left}
+.hintline .after{margin-left:10px;white-space:nowrap}.hintline small{font-size:14px}
+.bottom{border-top:1px solid #aaa;padding:6px;display:flex;gap:0;min-height:46px;background:#fff}.bottom button{flex:1}
+.status{position:absolute;bottom:2px;height:14px;left:13px;right:13px;display:flex;align-items:center;gap:9px;font-size:10px;color:#333}
+.progress{height:3px;background:#bdbdb7;flex:1}.progress i{display:block;width:31%;height:100%;background:#272727}
+.shade{position:absolute;inset:30px 0 45px;background:#f9f9f5a0;display:grid;place-items:center;z-index:2;padding:10px}
+.dialog{width:100%;background:#fdfdfa;border:1.8px solid #222;border-radius:4px;box-shadow:0 3px 4px #00000014}
+.card-body{padding:19px 18px 17px;line-height:1.47;font-size:17px}
+.card-body h2{margin:0 0 3px;font-size:24px;font-weight:650}.sub{color:#555;font-size:14px;margin:0 0 16px}
+.gloss{font-size:21px;font-weight:600;margin:0 0 11px}.grammar{margin:0 0 16px}.context{border-top:1px solid #aaa;padding-top:13px;margin:0;color:#383838;font-size:17px}
+.context strong{font-weight:650}.card-buttons{padding:6px;display:flex;border-top:1px solid #aaa}.card-buttons button{flex:1;font-size:14px}.card-buttons button[aria-pressed=true]{background:#e7e7e1}
+.quick{padding:17px 18px;flex:1}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}.quick-grid button{min-height:57px;font-size:16px}.quick-grid .full{grid-column:span 2}.quick-grid .review-link{font-weight:bold;background:#e7e7e2;display:flex;justify-content:space-between;align-items:center;padding:0 14px}
+.note{font-size:14px;color:#555;margin-top:12px}
+.review{padding:20px 19px;flex:1;display:flex;flex-direction:column}
+.meter{display:flex;justify-content:space-between;font-size:13px;color:#444;margin:0 0 7px}.review-bar{height:3px;background:#bbb}.review-bar i{display:block;height:100%;background:#333}
+.review-action{display:grid;align-items:start;justify-items:stretch;flex:1;padding-top:115px}.review-card{width:100%;text-align:left;line-height:1.5}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.25px;color:#555;font-weight:600;margin-bottom:14px}
+.review-card h2{font-size:25px;margin:0 0 18px;font-weight:600}.review-card p{font-size:18px;margin:0 0 16px}
+.review-card .answer{border-top:1px solid #aaa;margin-top:25px;padding-top:17px}.review-card h3{margin:0 0 3px;font-size:23px}.review-card .tip{color:#555;font-size:15px}
+.done{text-align:center}.done h2{font-size:26px}.done p{font-size:17px}
+.demo{padding:18px 0;color:#252525}.tag{font-size:12px;text-transform:uppercase;letter-spacing:1.6px;font-weight:bold;color:#676761}
+.demo h1{font-size:30px;line-height:1.2;margin:13px 0}.demo p{line-height:1.55}.demo h3{margin:26px 0 8px;font-size:16px}
+.demo button{display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid #9a9a94;margin:5px 0;background:#f8f8f5}
+.demo .selected-demo{font-weight:650;border:1.5px solid #333}.demo small{display:block;color:#575751;line-height:1.5}
+[hidden]{display:none!important}
+@media(max-width:850px){body{padding:12px}main{display:flex;flex-direction:column;gap:12px}.demo{max-width:568px;margin:auto;width:100%;order:2}.screen{height:min(746px,calc(100dvh - 48px));min-height:530px}.device{padding:9px}.reading{font-size:18px;padding:10px 13px}.titlebar{font-size:16px}.card-body{font-size:16px}.demo h1{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+<div class="device" id="device"><div class="screen" id="screen">
+<div class="window" id="window">
+  <header class="titlebar" id="titlebar"><span id="title">Language Learning · Spanish</span><button id="close" aria-label="Close">×</button></header>
+  <div id="content" class="reading"></div>
+  <footer id="footer" class="bottom"></footer>
+  <div id="overlay" class="shade" hidden></div>
+</div>
+<div class="status"><div class="progress"><i></i></div><span>32 / 104</span></div>
+</div></div>
+<aside class="demo">
+<div class="tag">Interactive concept · v2</div>
+<h1>Less UI. More reading.</h1>
+<p>Explore three optional learning interactions on a simulated e-ink screen. This is a browser prototype, not a running KOReader plugin.</p>
+<h3>Try a reading direction</h3>
+<button id="reverseDemo" class="selected-demo">Spanish → English · Practice</button>
+<button id="forwardDemo">English → Spanish · Pairs</button>
+<small>Tap a word for its gloss. Drag across adjacent words (or Shift-click two endpoints) for a phrase.</small>
+<h3>Standalone review</h3>
+<button id="quickDemo">Open existing Quick Actions</button>
+<button id="resetDemo">Reset sample vocabulary</button>
+<small>Some fictional saved vocabulary is included for the demo. Remember and review happen locally in this tab; no accounts, network, export or AI calls.</small>
+</aside>
+</main>
+<script>
+"use strict";
+const sentences=[
+ {es:"Quiero explorar la ciudad.",en:"I want to explore the city.",hint:"Someone wants to do something in the city.",forwardHint:"Use querer + an infinitive."},
+ {es:"Tengo tiempo, pero tengo frío.",en:"I have time, but I'm cold.",hint:"A contrast: having time, but feeling uncomfortable.",forwardHint:"Spanish uses tener to describe feeling cold."},
+ {es:"Pido un taco sin salsa picante.",en:"I order a taco without hot sauce.",hint:"An order with one ingredient left out.",forwardHint:"Use pedir for an order, sin for without."}
+];
+const glossary={
+ "quiero":{lemma:"querer",meaning:"I want",grammar:"First-person singular of querer (present). Usually followed by an infinitive."},
+ "explorar":{meaning:"to explore",grammar:"Infinitive."},"la":{meaning:"the",grammar:"Feminine singular article."},"ciudad":{meaning:"city",grammar:"Feminine noun."},
+ "tengo":{lemma:"tener",meaning:"I have",grammar:"First-person singular of tener (present)."},
+ "tiempo":{meaning:"time",grammar:"Masculine noun."},"pero":{meaning:"but",grammar:"Conjunction joining contrasting ideas."},"frío":{meaning:"cold",grammar:"With tener, frío describes a feeling: tener frío."},
+ "pido":{lemma:"pedir",meaning:"I order / ask for",grammar:"First-person singular of pedir (present)."},
+ "un":{meaning:"a",grammar:"Masculine indefinite article."},"taco":{meaning:"taco",grammar:"Masculine noun."},"sin":{meaning:"without",grammar:"Preposition."},"salsa":{meaning:"sauce",grammar:"Feminine noun."},"picante":{meaning:"hot / spicy",grammar:"Adjective."},
+ "tengo frío":{lemma:"tener frío",meaning:"I'm cold",grammar:"Spanish uses tener (to have) + a noun for this sensation, rather than ser or estar + frío. Tengo calor is the analogous phrase for feeling hot."},
+ "sin salsa picante":{meaning:"without hot sauce",grammar:"Sin + noun expresses absence; picante describes salsa."},
+ "quiero explorar":{lemma:"querer + infinitive",meaning:"I want to explore",grammar:"Querer is conjugated; the second verb stays in the infinitive."}
+};
+function normalize(s){return s.toLowerCase().replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu,"");}
+const seed=[{key:"quiero explorar",s:0},{key:"tengo frío",s:1}];
+let saved=seed.map(x=>({...x,due:true})), queue=[], done=0, total=0, revealed=false, view="reader", direction="reverse", practice=true, levels=[0,0,0], drag=null,lastWord=null,suppressClickUntil=0, selectedTokens=[];
+const $=id=>document.getElementById(id);
+const content=$("content"),footer=$("footer"),overlay=$("overlay");
+function label(s){$("title").textContent=s;}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function btn(text,fn,cls){const b=el("button",cls,text);b.addEventListener("click",fn);return b;}
+function setFooter(...buttons){footer.replaceChildren(...buttons);footer.hidden=buttons.length===0;}
+function closeCard(){overlay.hidden=true;overlay.replaceChildren();selectedTokens.forEach(x=>x.classList.remove("selected"));selectedTokens=[];lastWord=null;}
+function selectRange(a,z){if(a?.dataset.s!==z?.dataset.s)return [];let s=a.dataset.s,lo=Math.min(+a.dataset.i,+z.dataset.i),hi=Math.max(+a.dataset.i,+z.dataset.i);return [...content.querySelectorAll(".word")].filter(x=>x.dataset.s===s&&+x.dataset.i>=lo&&+x.dataset.i<=hi);}
+function markRange(tokens){selectedTokens.forEach(x=>x.classList.remove("selected"));selectedTokens=tokens;tokens.forEach(x=>x.classList.add("selected"));}
+function words(text,s){const frag=document.createDocumentFragment();text.split(/\s+/).forEach((w,i)=>{
+ if(i)frag.append(" ");
+ const b=el("button","word",w);b.dataset.s=String(s);b.dataset.i=String(i);b.setAttribute("aria-label","Explain "+normalize(w));b.type="button";
+ b.addEventListener("pointerdown",e=>{if(e.button!==0)return;drag={start:b,end:b,moved:false};});
+ b.addEventListener("click",e=>{
+  if(performance.now()<suppressClickUntil){return;}
+  if(e.shiftKey){if(lastWord?.dataset.s===b.dataset.s){showRange(selectRange(lastWord,b));}
+   else{lastWord=b;markRange([b]);}return;}
+  drag=null;lastWord=null;showRange([b]);
+ });
+ frag.append(b);
+ });return frag;}
+document.addEventListener("pointermove",e=>{if(!drag)return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest(".word");if(b&&b.dataset.s===drag.start.dataset.s&&b!==drag.end){drag.end=b;drag.moved=drag.end!==drag.start;markRange(selectRange(drag.start,b));}});
+document.addEventListener("pointerup",()=>{if(drag?.moved){const items=selectRange(drag.start,drag.end);drag=null;suppressClickUntil=performance.now()+200;showRange(items);}});
+document.addEventListener("pointercancel",()=>{drag=null;markRange([]);});
+function showRange(tokens){if(!tokens.length)return;markRange(tokens);const s=+tokens[0].dataset.s;const phrase=tokens.map(x=>x.textContent).join(" ");const key=normalize(phrase);const entry=glossary[key];if(!entry){showCard({key,s,meaning:"This phrase has no pre-generated explanation in the demo.",grammar:"A native implementation can look up a selected phrase on demand."});return;}showCard({key,s,...entry});}
+function hasSaved(item){return saved.some(x=>x.key===item.key&&x.s===item.s)}
+function showCard(item){overlay.replaceChildren();const card=el("section","dialog");card.setAttribute("role","dialog");card.setAttribute("aria-label","Vocabulary explanation");const body=el("div","card-body");
+ body.append(el("h2","",item.key));
+ if(item.lemma)body.append(el("p","sub",item.lemma));
+ body.append(el("p","gloss",item.meaning),el("p","grammar",item.grammar||""),el("p","context",sentences[item.s].es));
+ const controls=el("div","card-buttons");
+ const remember=btn(hasSaved(item)?"✓ Remembered":"Remember",()=>{if(hasSaved(item))saved=saved.filter(x=>!(x.key===item.key&&x.s===item.s));else saved.push({key:item.key,s:item.s,due:true});remember.textContent=hasSaved(item)?"✓ Remembered":"Remember";remember.setAttribute("aria-pressed",String(hasSaved(item)));});
+ remember.setAttribute("aria-pressed",String(hasSaved(item)));
+ const dict=btn("Dictionary",()=>{dict.textContent="Native lookup";dict.disabled=true;});
+ controls.append(dict,remember,btn("Close",closeCard));card.append(body,controls);overlay.append(card);overlay.hidden=false;
+}
+function renderReader(){view="reader";closeCard();label("Language Learning · Spanish");content.className="reading";content.replaceChildren();
+ sentences.forEach((s,i)=>{const box=el("section","pair"),first=el("p","original");if(direction==="reverse")first.append(words(s.es,i));else first.textContent=s.en;box.append(first);
+ const n=practice?levels[i]:2;
+ if(n===2){const second=el("p","translation");if(direction==="reverse")second.textContent=s.en;else second.append(words(s.es,i));box.append(second);}
+ if(practice){const hintline=el("div","hintline");if(n===0)hintline.append(btn("Hint ›",()=>{levels[i]=1;renderReader();}));else if(n===1){hintline.append(direction==="reverse"?s.hint:s.forwardHint,btn("Show translation ›",()=>{levels[i]=2;renderReader();},"after"));}else hintline.append(btn("Hide translation",()=>{levels[i]=0;renderReader();}));box.append(hintline);}
+ content.append(box);
+ });
+ setFooter(btn(practice?"Show all":"Practice",()=>{practice=!practice;renderReader();}),btn("Close",renderBook));
+}
+function renderBook(){view="book";closeCard();label("Reading");content.className="reading";content.replaceChildren();sentences.forEach(s=>content.append(el("p","original",direction==="reverse"?s.es:s.en)));setFooter(btn("Quick Actions",renderQuick),btn("Language Learning",renderReader));}
+function renderQuick(){view="quick";closeCard();label("KOAssistant · Quick Actions");content.className="quick";content.replaceChildren();const grid=el("div","quick-grid");
+ ["Translate Page","Ask about book","Recap","Dictionary","Book Hub","Notebook"].forEach(x=>{const b=btn(x,()=>{});b.disabled=true;grid.append(b)});
+ grid.append(btn("Language Learning",renderReader,"full"));const review=btn("",startReview,"full review-link");review.append(el("span","","Review vocabulary"),el("span","",String(saved.filter(x=>x.due).length)+" due ›"));grid.append(review);content.append(grid);
+ content.append(el("p","note","One review entry alongside existing actions."));setFooter(btn("Close",renderBook));}
+function startReview(){queue=saved.filter(x=>x.due).map(x=>({...x}));done=0;total=queue.length;revealed=false;renderReview();}
+function renderReview(){view="review";closeCard();label("Vocabulary review");content.className="review";content.replaceChildren();const item=queue[0];
+ if(!item){const d=el("div","review-action");const card=el("div","done");card.append(el("h2","","All caught up"),el("p","","Reviewed "+done+" of "+total+" items."));d.append(card);content.append(d);setFooter(btn("Done",renderQuick));return;}
+ const m=el("div","meter");m.append(el("span","",done+" / "+total+" reviewed"),el("span","",queue.length+" left"));const bar=el("div","review-bar"),fill=el("i");fill.style.width=(total?100*done/total:0)+"%";bar.append(fill);content.append(m,bar);
+ const area=el("div","review-action"),card=el("div","review-card");card.append(el("div","eyebrow","Recall the meaning"),el("h2","",item.key),el("p","",sentences[item.s].es));
+ if(revealed){const entry=glossary[item.key]||{meaning:"No sample gloss",grammar:""};const answer=el("div","answer");answer.append(el("h3","",entry.meaning),el("p","tip",entry.grammar||""));card.append(answer);}
+ area.append(card);content.append(area);
+ if(!revealed)setFooter(btn("Reveal answer",()=>{revealed=true;renderReview();}),btn("Close",renderQuick));
+ else setFooter(btn("Again",()=>{queue.push(queue.shift());revealed=false;renderReview();}),btn("Got it",()=>{const finished=queue.shift();const stored=saved.find(x=>x.key===finished.key&&x.s===finished.s);if(stored)stored.due=false;done++;revealed=false;renderReview();}));
+}
+function setDirection(d){direction=d;practice=d==="reverse";levels=[0,0,0];$("reverseDemo").classList.toggle("selected-demo",d==="reverse");$("forwardDemo").classList.toggle("selected-demo",d==="forward");renderReader();}
+$("reverseDemo").onclick=()=>setDirection("reverse");$("forwardDemo").onclick=()=>setDirection("forward");$("quickDemo").onclick=renderQuick;$("resetDemo").onclick=()=>{saved=seed.map(x=>({...x,due:true}));renderQuick();};
+$("close").onclick=()=>{if(!overlay.hidden)closeCard();else if(view==="review")renderQuick();else renderBook();};
+renderReader();
+</script>
+</body></html>
