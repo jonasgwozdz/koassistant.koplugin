@@ -756,7 +756,7 @@ local function runInputInjectionTests()
         -- are conditional, so they sit at the end where a hidden row cannot skew
         -- the positions of the always-present ones.
         local expected = { "model_switch", "translate", "explain", "quick_explain", "summarize",
-            "quick_define", "dictionary", "xray_lookup", "image_gen" }
+            "quick_define", "dictionary", "language_learning", "xray_lookup", "image_gen" }
         TestRunner:assertEqual(#result, #expected, "exactly " .. #expected .. " default rows")
         for i, id in ipairs(expected) do
             TestRunner:assertEqual(result[i], id, "row " .. i .. " is " .. id)

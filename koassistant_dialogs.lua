@@ -2338,6 +2338,23 @@ end
 -- which does its own addUserMessage/queryWith (and failure rollback). The callers' closures
 -- keep the rollback logic anyway so they are correct if ever wired up.
 local function showResponseDialog(title, history, highlightedText, addMessage, temp_config, document_path, plugin, book_metadata, launch_context, ui_instance)
+    -- Language pairs are a selection-only utility, not a chat. Route both the
+    -- highlight-menu and input-dialog paths through the same viewer, before
+    -- closing/replacing an existing chat or persisting an answer.
+    if temp_config and temp_config._language_learning_view then
+        local Learn = require("koassistant_language_learning")
+        local messages = history:getMessages()
+        local last = messages[#messages]
+        local data = last and last.role == "assistant" and Learn.parse(last.content, highlightedText)
+        if data then
+            require("koassistant_language_viewer").show(data, ui_instance, document_path)
+        else
+            UIManager:show(InfoMessage:new{
+                text = _("Couldn't align the bilingual selection. Try again with a shorter passage."),
+            })
+        end
+        return
+    end
     -- For compact view (dictionary lookups), force debug OFF regardless of global setting
     -- Create a config copy for createResultText with debug disabled
     local config_for_text = temp_config or CONFIGURATION
@@ -3651,6 +3668,9 @@ handlePredefinedPrompt = function(prompt_type_or_action, highlightedText, ui, co
 
     -- Create a temporary configuration using the passed config as base
     local temp_config = createTempConfig(prompt, config)
+    -- Dispatch-local, never inherited by unrelated actions. Suppress streaming
+    -- because the response is structured JSON, not reader-facing prose.
+    temp_config._language_learning_view = prompt.id == "language_learning" or nil
     -- The X-Ray outcome marks describe THIS request's answer: a config copied
     -- from an earlier one (a re-run from its window) must not bring them along
     temp_config._xray_nothing_built = nil
@@ -3943,6 +3963,13 @@ handlePredefinedPrompt = function(prompt_type_or_action, highlightedText, ui, co
                 temp_config.features._minimal_popup_eligible = true
             end
         end
+    end
+
+    if temp_config._language_learning_view then
+        temp_config.features = temp_config.features or {}
+        temp_config.features.enable_streaming = false
+        temp_config.features._minimal_popup_eligible = nil
+        temp_config.features.loading_message = _("Preparing sentence pairs…")
     end
 
     -- Apply minimal buttons if action has minimal_buttons flag
